@@ -1,147 +1,103 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cryptographic Hash Analyzer</title>
-  <!-- Load Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load Crypto-JS for hashing algorithms -->
+  <meta name="description" content="Benchmark MD5, SHA-1, SHA-256 and SHA-512 in your browser and see why fast hashes are bad for passwords.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
-  <!-- Link to your custom stylesheet -->
-  <link rel="stylesheet" href="hash_style.css">
+  <link rel="stylesheet" href="hash_style.css?v=2">
 </head>
+<body>
+  <main class="wrap">
 
-<body class="bg-gray-900 text-gray-100 p-4 md:p-8 min-h-screen">
-
-  <div class="max-w-4xl mx-auto">
-    <h1 class="text-3xl md:text-5xl font-bold text-center mb-8 text-indigo-400">
-      Cryptographic Hash Analyzer
-    </h1>
-
-    <p class="text-lg text-gray-300 text-center mb-6">
-      Enter some data to benchmark the speed and security of different hashing algorithms. This demonstrates the
-      practical implications for data integrity and password storage.
-    </p>
-
-    <!-- Input Area -->
-    <div class="bg-gray-800 p-6 rounded-lg shadow-xl">
-      <div class="mb-4">
-        <label for="inputText" class="block text-sm font-medium text-gray-300 mb-2">Input Data (e.g., a password or
-          message):</label>
-        <textarea id="inputText" rows="4"
-          class="w-full p-3 rounded-md bg-gray-700 text-gray-100 border border-gray-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-          placeholder="Type 'password123' or paste a large block of text..."></textarea>
+    <header class="top">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><rect x="6" y="14" width="20" height="14" rx="3"/><path d="M10 14v-4a6 6 0 0 1 12 0v4"/><path d="M16 19v4"/></svg>
+        </span>
+        <span class="brand-t">Hash Lab</span>
       </div>
+      <p class="chips-row" aria-label="Algorithms covered"><span>MD5</span><span>SHA-1</span><span>SHA-256</span><span>SHA-512</span><span>PBKDF2</span></p>
+    </header>
 
-      <div class="mb-6">
-        <label class="block text-sm font-medium text-gray-300 mb-3">Algorithms to Benchmark:</label>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <!-- Checkboxes -->
-          <label class="flex items-center p-3 bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-600">
-            <input type="checkbox" id="check-md5"
-              class="h-5 w-5 rounded text-indigo-500 bg-gray-800 border-gray-600 focus:ring-indigo-600" checked>
-            <span class="ml-3 text-gray-200 font-medium">MD5</span>
-          </label>
-          <label class="flex items-center p-3 bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-600">
-            <input type="checkbox" id="check-sha1"
-              class="h-5 w-5 rounded text-indigo-500 bg-gray-800 border-gray-600 focus:ring-indigo-600" checked>
-            <span class="ml-3 text-gray-200 font-medium">SHA-1</span>
-          </label>
-          <label class="flex items-center p-3 bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-600">
-            <input type="checkbox" id="check-sha256"
-              class="h-5 w-5 rounded text-indigo-500 bg-gray-800 border-gray-600 focus:ring-indigo-600" checked>
-            <span class="ml-3 text-gray-200 font-medium">SHA-256</span>
-          </label>
-          <label class="flex items-center p-3 bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-600">
-            <input type="checkbox" id="check-sha512"
-              class="h-5 w-5 rounded text-indigo-500 bg-gray-800 border-gray-600 focus:ring-indigo-600" checked>
-            <span class="ml-3 text-gray-200 font-medium">SHA-512</span>
-          </label>
-        </div>
-      </div>
+    <section class="hero">
+      <h1>Cryptographic Hash <em>Analyzer</em></h1>
+      <p class="lead">Benchmark four hashing algorithms in your browser and see why <b>fast</b> is great for checking files but <b>dangerous</b> for storing passwords.</p>
+    </section>
 
-      <button id="hashButton"
-        class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 transition-all shadow-lg text-lg">
-        Hash & Analyze
-      </button>
-    </div>
+    <section class="bench">
+      <div class="card input-card">
+        <h2 class="card-k">1 · Your input</h2>
+        <label for="inputText" class="lbl">A password or a message</label>
+        <textarea id="inputText" rows="3" spellcheck="false" placeholder="Type 'password123' or paste a large block of text...">password123</textarea>
 
-    <!-- NEW: Visual Benchmark Chart -->
-    <div id="chartArea" class="mt-8 bg-gray-800 p-6 rounded-lg shadow-xl hidden">
-      <h3 class="text-xl font-bold text-indigo-400 mb-4">Speed Benchmark (Faster is
-        <span class="text-red-400">Worse</span> for Passwords)
-      </h3>
-      <div id="chartContainer" class="space-y-4"> <!-- Changed space-y-3 to space-y-4 for clarity -->
-        <!-- Chart bars will be injected here -->
-      </div>
-    </div>
-
-    <!-- Results Area -->
-    <div id="resultsArea" class="mt-8 space-y-6">
-      <!-- Results will be injected here -->
-    </div>
-
-    <!-- NEW: Replaced with PBKDF2 Demo (which uses working CryptoJS) -->
-    <div id="pbkdf2Demo" class="mt-10 pt-6 border-t border-gray-700">
-      <h2 class="text-2xl font-bold text-indigo-400 mb-4">Demo: PBKDF2 (A Modern Password Hash)</h2>
-      <div class="bg-gray-800 p-6 rounded-lg shadow-xl">
-        <p class="text-gray-300 mb-4">
-          The hashes above are <strong class="text-red-400">dangerously fast</strong>. A real password hash function
-          like <strong class="text-white">PBKDF2</strong> (or bcrypt) is <strong class="text-green-400">intentionally
-            slow</strong>.
-          <br>It uses "Iterations" to make the hash computationally expensive (slow).
-        </p>
-
-        <div class="mb-4">
-          <label for="pbkdf2Iterations" class="block text-sm font-medium text-gray-300 mb-2">
-            Iterations: <span id="pbkdf2IterationsLabel" class="font-bold text-white">10000</span>
-          </label>
-          <input id="pbkdf2Iterations" type="range" min="1000" max="300000" value="10000" step="1000"
-            class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-indigo-500">
-          <p class="text-xs text-yellow-400 mt-2"><strong>Tip:</strong> Try 1,000 and then try 200,000. Notice the time
-            difference!</p>
+        <p class="lbl">Algorithms</p>
+        <div class="algos">
+          <label class="algo"><input type="checkbox" id="check-md5" checked><span>MD5</span></label>
+          <label class="algo"><input type="checkbox" id="check-sha1" checked><span>SHA-1</span></label>
+          <label class="algo"><input type="checkbox" id="check-sha256" checked><span>SHA-256</span></label>
+          <label class="algo"><input type="checkbox" id="check-sha512" checked><span>SHA-512</span></label>
         </div>
 
-        <div class="flex items-center space-x-4 mb-4">
-          <input id="pbkdf2Password" type="text"
-            class="flex-1 p-3 rounded-md bg-gray-700 text-gray-100 border border-gray-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-            placeholder="Type 'password123'">
-          <button id="pbkdf2Button"
-            class="bg-teal-600 text-white font-bold py-3 px-5 rounded-lg hover:bg-teal-700 transition-all">
-            Hash with PBKDF2
-          </button>
-        </div>
+        <button id="hashButton" class="btn">Hash &amp; analyze</button>
+        <p class="fine">Each algorithm is warmed up, then timed over <span id="runsLabel">2,000</span> runs. Numbers are averages per hash.</p>
+      </div>
 
-        <div id="pbkdf2Result" class="p-4 bg-gray-700 rounded-md hidden">
-          <!-- PBKDF2 result will be shown here -->
+      <div class="card chart-card" id="chartArea">
+        <div class="chart-head">
+          <h2 class="card-k">2 · Speed benchmark</h2>
+          <span class="tag tag-warn">faster = easier to brute-force</span>
+        </div>
+        <div id="chartContainer" class="chart" aria-live="polite">
+          <p class="empty">Press <b>Hash &amp; analyze</b> to race the algorithms.</p>
+        </div>
+        <div class="legend">
+          <span><i class="dot d-red"></i>broken</span>
+          <span><i class="dot d-amber"></i>insecure</span>
+          <span><i class="dot d-green"></i>secure</span>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Collision Explanation -->
-    <div id="explanationArea" class="mt-10 pt-6 border-t border-gray-700">
-      <h2 class="text-2xl font-bold text-indigo-400 mb-4">What about Collision Resistance?</h2>
+    <section>
+      <h2 class="sec">3 · Hashes &amp; security verdicts</h2>
+      <div id="resultsArea" class="results"></div>
+    </section>
 
-      <div class="bg-gray-800 p-6 rounded-lg shadow-xl space-y-4">
-        <div>
-          <h3 class="text-xl font-semibold text-teal-400">Collision Resistance</h3>
-          <p class="text-gray-300 mt-1">
-            A "collision" is when two different inputs produce the *same* hash. We can't benchmark this directly, as it
-            requires massive computation.
-            <br>
-            - <strong class="text-red-400">MD5 & SHA-1:</strong> Are considered "broken" because collisions have been
-            found. They should not be used for data integrity.
-            <br>
-            - <strong class="text-green-400">SHA-256 & SHA-512:</strong> Are currently considered secure and
-            collision-resistant.
-            </pos>
+    <section class="two">
+      <div class="card" id="pbkdf2Demo">
+        <h2 class="card-k">4 · Make it slow on purpose: PBKDF2</h2>
+        <p class="body">Real password hashing (PBKDF2, bcrypt, Argon2) is <b class="t-green">intentionally slow</b>. Iterations multiply the work, so every guess costs an attacker the same delay.</p>
+
+        <label for="pbkdf2Iterations" class="lbl">Iterations: <b id="pbkdf2IterationsLabel">10,000</b></label>
+        <input id="pbkdf2Iterations" type="range" min="1000" max="300000" value="10000" step="1000">
+        <p class="fine">Try 1,000, then 200,000, and compare the time.</p>
+
+        <div class="row">
+          <input id="pbkdf2Password" type="text" placeholder="Type 'password123'" value="password123">
+          <button id="pbkdf2Button" class="btn btn-alt">Hash with PBKDF2</button>
         </div>
+        <div id="pbkdf2Result" class="out" hidden></div>
       </div>
-    </div>
-  </div>
 
-  <script src="hash_script.js" defer></script>
+      <div class="card" id="explanationArea">
+        <h2 class="card-k">5 · What about collisions?</h2>
+        <p class="body">A collision is two different inputs that give the <i>same</i> hash. It can’t be benchmarked in a browser, but the research is settled:</p>
+        <ul class="facts">
+          <li><span class="badge b-red">MD5</span> Practical collisions since 2004. Don’t use it for integrity or passwords.</li>
+          <li><span class="badge b-amber">SHA-1</span> Collision shown in 2017 (SHAttered). Being phased out everywhere.</li>
+          <li><span class="badge b-green">SHA-256 / 512</span> No known practical collisions. Safe for integrity, but still too fast for raw passwords.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="foot">Runs entirely in your browser with CryptoJS. Nothing you type is sent anywhere.</footer>
+  </main>
+
+  <script src="hash_script.js?v=2" defer></script>
 </body>
 </html>

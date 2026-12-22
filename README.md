@@ -1,91 +1,86 @@
-🛡️ Cryptographic Hash Analyzer
+# Cryptographic Hash Analyzer
 
-<p align="center">
-<strong>Analyze speed, security, and practical implications of cryptographic hashing algorithms.</strong>
-</p>
+**Benchmark MD5, SHA-1, SHA-256 and SHA-512 in your browser, and see why a fast hash is great for checking files but dangerous for storing passwords.**
 
-📖 Overview
+**Live demo:** https://analysis-and-comparison-of-cryptogr.vercel.app
 
-Cryptographic Hash Analyzer is an interactive web application designed to educate developers and security enthusiasts about the differences between various hashing algorithms.
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![CryptoJS](https://img.shields.io/badge/CryptoJS-4.2-2B3FB8)
 
-It answers two critical questions in cybersecurity:
+![Screenshot of the Hash Analyzer: input, algorithm toggles and the speed benchmark](docs/screenshot.png)
 
-Data Integrity: Which algorithms are fast enough to verify files?
+---
 
-Password Storage: Why must we use slow algorithms for passwords?
+## Why this exists
 
-✨ Features
+Hash functions answer two very different questions:
 
-⚡ Real-Time Benchmarking: Measure the exact execution time (in milliseconds) of MD5, SHA-1, SHA-256, and SHA-512 directly in your browser.
+| Use case | What you want | Good choice |
+| --- | --- | --- |
+| **Data integrity**: did this file change? | Fast, collision-resistant | SHA-256 / SHA-512 |
+| **Password storage**: protect users if the database leaks | **Slow on purpose**, salted | PBKDF2, bcrypt, Argon2 |
 
-📊 Visual Charts: Dynamic bar charts visualize the speed difference between algorithms, highlighting why "faster" isn't always "better."
+The analyzer makes that trade-off visible. You can watch how many hashes per second each algorithm manages, which is exactly how many guesses per second an attacker gets.
 
-🐢 PBKDF2 Demo: An interactive demonstration of Password-Based Key Derivation Function 2. Adjust the "Iterations" slider to see how increasing computational cost secures passwords against brute-force attacks.
+## Features
 
-🛡️ Security Analysis: Instant feedback on which algorithms are considered "Secure," "Broken," or "Dangerous" for specific use cases.
+- **Fair speed benchmark.** Each algorithm is warmed up first, then timed over up to 2,000 runs. Results show the average time per hash (µs) and hashes per second, so one slow first call can't skew the chart.
+- **Visual race.** Bars are colour-coded by security status: red for broken, amber for insecure, green for secure.
+- **Security verdicts.** Every result card shows the digest, its size in bits, and what the algorithm is and isn't safe for.
+- **PBKDF2 demo.** Drag the iterations slider (1,000 to 300,000) and see how deliberately slow hashing works. It uses a fresh random salt each time and compares the cost with a single SHA-256.
+- **Collision primer.** Why MD5 (2004) and SHA-1 (SHAttered, 2017) are considered broken.
+- **Private by design.** Everything runs locally in your browser; nothing you type is sent anywhere.
+- **Responsive**, keyboard-accessible, and respects reduced-motion settings.
 
-📱 Responsive Design: Built with a modern, dark-mode UI using Tailwind CSS.
+## How the benchmark works
 
-📸 Screenshots
+```js
+// warm up so the JIT compiler doesn't punish the first algorithm
+for (let i = 0; i < 30; i++) hash(input);
 
-(Replace these links with actual screenshots of your tool once you have them!)
+const start = performance.now();
+for (let i = 0; i < runs; i++) hash(input);
+const msPerHash = (performance.now() - start) / runs;
+```
 
-Speed Benchmarking
+For very large inputs the number of runs scales down so the page stays responsive.
 
-PBKDF2 Password Demo
+> Results depend on your device and browser. CryptoJS is a pure-JavaScript library, so the absolute numbers are slower than native code; the comparison between algorithms is what matters.
 
+## Run it locally
 
+No build step and no dependencies to install.
 
-
-
-🚀 How to Run
-
-This project is client-side only. You don't need to install Node.js, Python, or any backend server.
-
-Clone the repository:
-
-git clone [https://github.com/realsaleemahmed/Analysis-and-Comparison-of-Cryptographic-Hashing-Algorithms.git](https://github.com/realsaleemahmed/Analysis-and-Comparison-of-Cryptographic-Hashing-Algorithms.git)
-
-
-Navigate to the folder:
-
+```bash
+git clone https://github.com/realsaleemahmed/Analysis-and-Comparison-of-Cryptographic-Hashing-Algorithms.git
 cd Analysis-and-Comparison-of-Cryptographic-Hashing-Algorithms
+python -m http.server 8000   # or just open index.html
+```
 
+Then open http://localhost:8000.
 
-Open the app:
+## Project structure
 
-Simply double-click index.html to open it in your web browser.
+```
+index.html        page layout and content
+hash_style.css    design (paper-and-ink theme, responsive layout)
+hash_script.js    benchmark, result cards, PBKDF2 demo
+docs/             screenshot used in this README
+```
 
-🧠 Educational Concepts
+## Tech
 
-1. Speed vs. Security
+- Vanilla HTML, CSS and JavaScript
+- [CryptoJS 4.2](https://cryptojs.gitbook.io/docs/) for MD5, SHA-1, SHA-2 and PBKDF2
+- Deployed on Vercel
 
-For file verification, we want speed (SHA-256). For passwords, speed is a vulnerability. This tool demonstrates that MD5 is blazingly fast (bad for passwords), while PBKDF2 can be tuned to be intentionally slow (good for passwords).
+## Author
 
-2. Collision Resistance
+**Saleem Ahmed**, software engineer (full-stack)
+[Portfolio](https://saleemahmed.vercel.app) · [GitHub](https://github.com/realsaleemahmed) · [LinkedIn](https://www.linkedin.com/in/realsaleemahmed)
 
-MD5 & SHA-1: Considered broken. Researchers have generated different files that produce the same hash.
+## License
 
-SHA-256: The current industry standard for data integrity.
-
-3. Work Factors
-
-The PBKDF2 demo allows you to increase the "iterations" (work factor). You will feel the browser pause as it computes the hash, simulating the effort an attacker would need to spend on a single guess.
-
-🛠️ Tech Stack
-
-Frontend: HTML5, CSS3
-
-Styling: Tailwind CSS (via CDN)
-
-Logic: Vanilla JavaScript (ES6+)
-
-Cryptography: CryptoJS Library
-
-📄 License
-
-This project is open source and available under the MIT License.
-
-<p align="center">
-Made with ❤️ for Cybersecurity Education
-</p>
+MIT
